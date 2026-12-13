@@ -1,0 +1,8 @@
+{
+  "compile_force_framework": "solc",
+  "filter_paths": "(test/|node_modules/)",
+  "solc_args": "--via-ir --optimize",
+  "exclude_informational": false,
+  "exclude_low": false,
+  "exclude_optimization": false
+}

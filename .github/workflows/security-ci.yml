@@ -1,0 +1,52 @@
+name: Solidity Security CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  foundry-fuzz-invariants:
+    name: Foundry Fuzz & Invariant Suite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+
+      - name: Run unit, fuzz, and invariant tests with gas report
+        run: forge test -vv --gas-report
+
+  slither-static-analysis:
+    name: Slither Static Analysis
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Slither and solc 0.8.24
+        run: |
+          pip install --upgrade pip slither-analyzer solc-select
+          solc-select install 0.8.24
+          solc-select use 0.8.24
+
+      - name: Run Slither on vault contracts (fail on High/Medium)
+        run: |
+          slither contracts/GaldrionShieldVault.sol --config-file slither.config.json --fail-medium
+          slither contracts/QuantumVault.sol --config-file slither.config.json --fail-medium
